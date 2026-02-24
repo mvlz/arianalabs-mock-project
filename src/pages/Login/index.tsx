@@ -32,15 +32,16 @@ const LoginPage = () => {
         navigate("/");
       }
     } catch (error) {
-      console.log("error", error);
-
-      const message =
-        error?.response?.data?.non_field_errors?.[0] ||
-        "Invalid username or password";
-
-      setErrors({
-        password: message,
-      });
+      const response = error?.response?.data || {};
+      const fieldErrors: Record<string, string> = {};
+      if (response.username?.[0]) fieldErrors.username = response.username[0];
+      if (response.password?.[0]) fieldErrors.password = response.password[0];
+      if (response.non_field_errors?.[0]) fieldErrors.password = response.non_field_errors[0];
+      if (Object.keys(fieldErrors).length > 0) {
+        setErrors(fieldErrors);
+      } else {
+        setErrors({ password: "Invalid username or password" });
+      }
     } finally {
       setSubmitting(false);
     }

@@ -63,20 +63,18 @@ const SignUp = () => {
         navigate("/");
       }
     } catch (error) {
-      console.log("Register error:", error);
-
-      const response = error?.response?.data;
-
-      if (response) {
-        if (response.username) {
-          setErrors({ username: response.username[0] });
-        } else if (response.password) {
-          setErrors({ password: response.password[0] });
-        } else {
-          setErrors({ username: "Registration failed" });
-        }
+      const response = error?.response?.data || {};
+      const fieldErrors: Record<string, string> = {};
+      if (response.username?.[0]) fieldErrors.username = response.username[0];
+      if (response.password?.[0]) fieldErrors.password = response.password[0];
+      if (response.first_name?.[0]) fieldErrors.first_name = response.first_name[0];
+      if (response.last_name?.[0]) fieldErrors.last_name = response.last_name[0];
+      if (response.confirm_password?.[0]) fieldErrors.confirm_password = response.confirm_password[0];
+      if (response.non_field_errors?.[0]) fieldErrors.username = response.non_field_errors[0];
+      if (Object.keys(fieldErrors).length > 0) {
+        setErrors(fieldErrors);
       } else {
-        setErrors({ username: "Something went wrong" });
+        setErrors({ username: "Registration failed" });
       }
     } finally {
       setSubmitting(false);
