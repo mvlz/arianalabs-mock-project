@@ -7,7 +7,11 @@ const axiosInstance = axios.create({
 axiosInstance.interceptors.request.use((config) => {
     const token = localStorage.getItem("token");
     if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
+        const trimmed = token.trim();
+        const value = trimmed.toLowerCase().startsWith("token ")
+          ? trimmed
+          : `Token ${trimmed}`;
+        config.headers.Authorization = value;
     }
     return config;
 });

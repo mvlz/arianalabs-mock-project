@@ -92,8 +92,8 @@ const SignUp = () => {
     }
   };
   return (
-    <div>
-      <div className="w-96 border-solid border-gray-200 border-2 rounded-lg p-6 flex flex-col gap-6">
+    <div className="min-h-screen grid place-items-center bg-gray-50">
+      <div className="w-96 border-solid border-gray-200 border-2 rounded-lg p-6 flex flex-col gap-6 bg-white">
         <img src={arianaLogo} alt="Ariana Labs Logo" />
         <div className="text-left">
           <h2 className="text font-semibold text-2xl mb-3">Sign Up</h2>
@@ -148,7 +148,7 @@ const SignUp = () => {
               </div>
               <button
                 disabled={isSubmitting}
-                className="bg-amber-950 w-full mt-6 text-amber-50"
+                className="bg-black w-full mt-6 text-amber-50"
               >
                 Register
               </button>
