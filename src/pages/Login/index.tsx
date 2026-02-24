@@ -73,9 +73,14 @@ const LoginPage = () => {
               </div>
               <button
                 disabled={isSubmitting}
-                className="bg-black w-full mt-6  text-amber-50"
+                className={`bg-black w-full mt-6 text-amber-50 rounded-md h-11 inline-flex items-center justify-center gap-2 transition-opacity ${
+                  isSubmitting ? "opacity-60 cursor-not-allowed" : "hover:bg-black/90"
+                }`}
               >
-                Login
+                {isSubmitting && (
+                  <span className="inline-block h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                )}
+                <span>{isSubmitting ? "Logging in..." : "Login"}</span>
               </button>
             </Form>
           )}
