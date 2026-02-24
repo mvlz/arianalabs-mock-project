@@ -49,3 +49,8 @@ export const createTweet = async (data: { text: string }) => {
   return res.data;
 };
 
+export const deleteTweet = async (id: number) => {
+  await axiosInstance.delete(`/tweet/${id}/`);
+  return { id };
+};
+
