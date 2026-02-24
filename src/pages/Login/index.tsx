@@ -2,7 +2,7 @@ import { Form, Formik } from "formik";
 import arianaLogo from "/arianalabs.png";
 import * as Yup from "yup";
 import InputForm from "../../components/FormInput";
-import { Link, Navigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { loginRequest } from "../../features/auth/authService";
 import { useAuth } from "../../features/auth/useAuth";
 
@@ -13,21 +13,32 @@ const LoginPage = () => {
     username: "",
     password: "",
   };
-  const handleSubmit = async (values, { setSubmitting, setErrors }) => {
+  const navigate = useNavigate();
+  const handleSubmit = async (
+    values,
+    { setSubmitting, setErrors, resetForm },
+  ) => {
     try {
       const data = await loginRequest(values);
-      login(data);
-      Navigate("/");
-      console.log("data", data);
+
+      if (data.token) {
+        login(data);
+
+        setErrors({});
+        resetForm();
+
+        navigate("/");
+      }
     } catch (error) {
       console.log("error", error);
-      if (error.response && error.response.data) {
-        setErrors({
-          password: error.response.data.message || "Invalid credentials",
-        });
-      } else {
-        setErrors({ password: "Invalid username or password" });
-      }
+
+      const message =
+        error?.response?.data?.non_field_errors?.[0] ||
+        "Invalid username or password";
+
+      setErrors({
+        password: message,
+      });
     } finally {
       setSubmitting(false);
     }
