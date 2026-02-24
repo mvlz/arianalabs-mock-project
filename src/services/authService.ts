@@ -1,16 +1,5 @@
 import axiosInstance from "./axiosInstance";
 
-export const loginRequest = async (data) => {
-    const response = await axiosInstance.post("/staff/auth/", data);
-    return response.data;
-};
-export const registerRequest = async (formData) => {
-    const response = await axiosInstance.post("/staff/register/", formData);
-    return response.data;
-};
-
-// import axiosInstance from "./axiosInstance";
-
 export const loginApi = async (data: {
   username: string;
   password: string;
@@ -19,12 +8,18 @@ export const loginApi = async (data: {
   return response.data;
 };
 
-export const registerApi = async (data: {
-  username: string;
-  password: string;
-  first_name: string;
-  last_name: string;
-}) => {
+export const registerApi = async (
+  data:
+    | FormData
+    | {
+        username: string;
+        password: string;
+        confirm_password?: string;
+        first_name: string;
+        last_name: string;
+        avatar?: string | File;
+      },
+) => {
   const response = await axiosInstance.post("/staff/register/", data);
   return response.data;
 };

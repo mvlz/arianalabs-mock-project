@@ -3,8 +3,8 @@ import arianaLogo from "/arianalabs.png";
 import * as Yup from "yup";
 import InputForm from "../../components/FormInput";
 import { Link, useNavigate } from "react-router-dom";
-import { loginRequest } from "../../services/authService";
 import { useAuth } from "../../features/auth/useAuth";
+import { useLogin } from "../../hooks/useLogin";
 
 const LoginPage = () => {
   const { login } = useAuth();
@@ -14,13 +14,14 @@ const LoginPage = () => {
     password: "",
   };
   const navigate = useNavigate();
+  const { mutateAsync } = useLogin();
 
   const handleSubmit = async (
     values,
     { setSubmitting, setErrors, resetForm },
   ) => {
     try {
-      const data = await loginRequest(values);
+      const data = await mutateAsync(values);
 
       if (data.token) {
         login(data);

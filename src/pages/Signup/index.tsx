@@ -6,8 +6,8 @@ import plusIcon from "/plus.svg";
 import * as Yup from "yup";
 import InputForm from "../../components/FormInput";
 import { Link, useNavigate } from "react-router-dom";
-import { registerRequest } from "../../services/authService";
 import { useAuth } from "../../features/auth/useAuth";
+import { useRegister } from "../../hooks/useRegister";
 
 const SignUp = () => {
   const [avatarPreview, setAvatarPreview] = useState(null);
@@ -34,6 +34,7 @@ const SignUp = () => {
 
   const navigate = useNavigate();
   const { login } = useAuth();
+  const { mutateAsync } = useRegister();
 
   const handleSubmit = async (
     values,
@@ -51,7 +52,7 @@ const SignUp = () => {
         formData.append("avatar", values.avatar);
       }
 
-      const data = await registerRequest(formData);
+      const data = await mutateAsync(formData);
       console.log("data", data);
       if (data.token) {
         login(data);
@@ -81,16 +82,6 @@ const SignUp = () => {
       setSubmitting(false);
     }
   };
-  const handleImageUpload = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setAvatarPreview(reader.result);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
   return (
     <div className="min-h-screen grid place-items-center bg-gray-50">
       <div className="w-96 border-solid border-gray-200 border-2 rounded-lg p-6 flex flex-col gap-6 bg-white">
@@ -104,7 +95,7 @@ const SignUp = () => {
           validationSchema={validationSchema}
           onSubmit={handleSubmit}
         >
-          {({ isSubmitting }) => (
+          {({ isSubmitting, setFieldValue }) => (
             <Form>
               <div className="text-left flex flex-col gap-4">
                 <div className="flex items-center border-solid border-gray-200 p-3 border-2 rounded-lg justify-between">
@@ -133,7 +124,20 @@ const SignUp = () => {
                     name="avatar"
                     className="hidden"
                     accept="image/*"
-                    onChange={handleImageUpload}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        setFieldValue("avatar", file);
+                        const reader = new FileReader();
+                        reader.onloadend = () => {
+                          setAvatarPreview(reader.result as string);
+                        };
+                        reader.readAsDataURL(file);
+                      } else {
+                        setFieldValue("avatar", "");
+                        setAvatarPreview(null);
+                      }
+                    }}
                   />
                 </div>
                 <InputForm name="first_name" label="First Name" />
