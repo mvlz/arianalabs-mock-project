@@ -1,20 +1,74 @@
+import { Form, Formik } from "formik";
 import arianaLogo from "/arianalabs.png";
+import * as Yup from "yup";
+import InputForm from "../../components/FormInput";
+import { Link, Navigate } from "react-router-dom";
+import { loginRequest } from "../../features/auth/authService";
+import { useAuth } from "../../features/auth/useAuth";
 
 const LoginPage = () => {
+  const { login } = useAuth();
+
+  const initialValues = {
+    username: "",
+    password: "",
+  };
+  const handleSubmit = async (values, { setSubmitting, setErrors }) => {
+    try {
+      const data = await loginRequest(values);
+      login(data);
+      Navigate("/");
+      console.log("data", data);
+    } catch (error) {
+      console.log("error", error);
+      if (error.response && error.response.data) {
+        setErrors({
+          password: error.response.data.message || "Invalid credentials",
+        });
+      } else {
+        setErrors({ password: "Invalid username or password" });
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const validationSchema = Yup.object({
+    username: Yup.string().required("Username is required"),
+    password: Yup.string().required("Password is required"),
+  });
+
   return (
     <div>
-      <div className="w-96 border-solid border-gray-200 border-2 rounded-lg">
+      <div className="w-96 border-solid border-gray-200 border-2 rounded-lg p-6 flex flex-col gap-6">
         <img src={arianaLogo} />
-        <div className="text-left p-6">
+        <div className="text-left">
           <h2 className="text font-semibold text-2xl mb-3">Login</h2>
           <p>Enter your username and password to login to your account.</p>
         </div>
-        <form>
-          <div className="text-left p-6">
-            <h2 className="text font-semibold text-2xl mb-3">Login</h2>
-            <p>Enter your username and password to login to your account.</p>
-          </div>
-        </form>
+        <Formik
+          initialValues={initialValues}
+          validationSchema={validationSchema}
+          onSubmit={handleSubmit}
+        >
+          {({ isSubmitting }) => (
+            <Form>
+              <div className="text-left  flex flex-col gap-4">
+                <InputForm name="username" label="Username" />
+                <InputForm name="password" label="Password" type={"password"} />
+              </div>
+              <button
+                disabled={isSubmitting}
+                className="bg-amber-950 w-full mt-6  text-amber-50"
+              >
+                Login
+              </button>
+            </Form>
+          )}
+        </Formik>
+        <p className="">
+          Don’t have an account? <Link to={"/signup"}>Sign up</Link>
+        </p>
       </div>
     </div>
   );
