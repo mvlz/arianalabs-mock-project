@@ -1,13 +1,25 @@
 import { useFormikContext } from "formik";
+import type { ReactNode } from "react";
 
-const InputForm = ({ label, name, type = "text", children }) => {
+type Props = {
+  label: string;
+  name: string;
+  type?: string;
+  children?: ReactNode;
+};
+
+type FormikAny = Record<string, any>;
+
+const InputForm = ({ label, name, type = "text", children }: Props) => {
   const { values, errors, touched, handleChange, handleBlur } =
-    useFormikContext();
+    useFormikContext<FormikAny>();
 
   return (
     <div className="formControl flex flex-col gap-2">
       <label
-        className={`text-sm font-medium ${errors[name] && touched[name] ? "text-red-600" : "text-black"}`}
+        className={`text-sm font-medium ${
+          errors[name] && touched[name] ? "text-red-600" : "text-black"
+        }`}
         htmlFor={name}
       >
         {label}
@@ -24,7 +36,7 @@ const InputForm = ({ label, name, type = "text", children }) => {
 
       {children}
       {errors[name] && touched[name] && (
-        <div className="text-red-600">{errors[name]}</div>
+        <div className="text-red-600">{String(errors[name])}</div>
       )}
     </div>
   );

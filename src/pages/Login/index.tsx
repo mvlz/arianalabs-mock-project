@@ -1,10 +1,11 @@
-import { Form, Formik } from "formik";
+import { Form, Formik, type FormikHelpers } from "formik";
 import arianaLogo from "/arianalabs.png";
 import * as Yup from "yup";
 import InputForm from "../../components/FormInput";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../features/auth/useAuth";
 import { useLogin } from "../../hooks/useLogin";
+import { isAxiosError } from "axios";
 
 const LoginPage = () => {
   const { login } = useAuth();
@@ -16,9 +17,10 @@ const LoginPage = () => {
   const navigate = useNavigate();
   const { mutateAsync } = useLogin();
 
+  type Values = { username: string; password: string };
   const handleSubmit = async (
-    values,
-    { setSubmitting, setErrors, resetForm },
+    values: Values,
+    { setSubmitting, setErrors, resetForm }: FormikHelpers<Values>,
   ) => {
     try {
       const data = await mutateAsync(values);
@@ -31,12 +33,12 @@ const LoginPage = () => {
 
         navigate("/");
       }
-    } catch (error) {
-      const response = error?.response?.data || {};
+    } catch (error: unknown) {
+      const response = isAxiosError(error) ? error.response?.data ?? {} : {};
       const fieldErrors: Record<string, string> = {};
-      if (response.username?.[0]) fieldErrors.username = response.username[0];
-      if (response.password?.[0]) fieldErrors.password = response.password[0];
-      if (response.non_field_errors?.[0]) fieldErrors.password = response.non_field_errors[0];
+      if (response?.username?.[0]) fieldErrors.username = response.username[0];
+      if (response?.password?.[0]) fieldErrors.password = response.password[0];
+      if (response?.non_field_errors?.[0]) fieldErrors.password = response.non_field_errors[0];
       if (Object.keys(fieldErrors).length > 0) {
         setErrors(fieldErrors);
       } else {

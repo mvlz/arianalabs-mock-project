@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useCurrentUser } from "../../hooks/useCurrentUser";
 import { useCreateTweet } from "../../hooks/useCreateTweet";
 
@@ -7,12 +7,17 @@ const Composer = () => {
   const { mutateAsync, isPending } = useCreateTweet();
   const [text, setText] = useState("");
   const avatar = data?.avatar || "/user.png";
-  const canPost = text.trim().length > 0 && !isPending;
+
+  const canPost = useMemo(() => {
+    return text.trim().length > 0 && !isPending;
+  }, [text, isPending]);
+
   const submit = async () => {
     if (!canPost) return;
     await mutateAsync({ text });
     setText("");
   };
+
   return (
     <div className="border border-gray-200 rounded-md p-3 bg-white relative">
       <div className="flex items-start gap-3 w-[667px]">
@@ -41,4 +46,3 @@ const Composer = () => {
 };
 
 export default Composer;
-

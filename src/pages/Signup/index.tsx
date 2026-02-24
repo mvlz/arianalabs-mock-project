@@ -1,5 +1,5 @@
 import { useState } from "react"; // برای استفاده از useState
-import { Form, Formik } from "formik";
+import { Form, Formik, type FormikHelpers } from "formik";
 import arianaLogo from "/arianalabs.png";
 import userIcon from "/user.png";
 import plusIcon from "/plus.svg";
@@ -8,16 +8,25 @@ import InputForm from "../../components/FormInput";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../features/auth/useAuth";
 import { useRegister } from "../../hooks/useRegister";
+import { isAxiosError } from "axios";
 
 const SignUp = () => {
-  const [avatarPreview, setAvatarPreview] = useState(null);
-  const initialValues = {
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  type Values = {
+    username: string;
+    password: string;
+    confirm_password: string;
+    last_name: string;
+    first_name: string;
+    avatar: File | string | null;
+  };
+  const initialValues: Values = {
     username: "",
     password: "",
     confirm_password: "",
     last_name: "",
     first_name: "",
-    avatar: "",
+    avatar: null,
   };
 
   const validationSchema = Yup.object({
@@ -37,8 +46,8 @@ const SignUp = () => {
   const { mutateAsync } = useRegister();
 
   const handleSubmit = async (
-    values,
-    { setSubmitting, setErrors, resetForm },
+    values: Values,
+    { setSubmitting, setErrors, resetForm }: FormikHelpers<Values>,
   ) => {
     try {
       const formData = new FormData();
@@ -62,15 +71,17 @@ const SignUp = () => {
 
         navigate("/");
       }
-    } catch (error) {
-      const response = error?.response?.data || {};
+    } catch (error: unknown) {
+      const response = isAxiosError(error) ? error.response?.data ?? {} : {};
       const fieldErrors: Record<string, string> = {};
-      if (response.username?.[0]) fieldErrors.username = response.username[0];
-      if (response.password?.[0]) fieldErrors.password = response.password[0];
-      if (response.first_name?.[0]) fieldErrors.first_name = response.first_name[0];
-      if (response.last_name?.[0]) fieldErrors.last_name = response.last_name[0];
-      if (response.confirm_password?.[0]) fieldErrors.confirm_password = response.confirm_password[0];
-      if (response.non_field_errors?.[0]) fieldErrors.username = response.non_field_errors[0];
+      if (response?.username?.[0]) fieldErrors.username = response.username[0];
+      if (response?.password?.[0]) fieldErrors.password = response.password[0];
+      if (response?.first_name?.[0]) fieldErrors.first_name = response.first_name[0];
+      if (response?.last_name?.[0]) fieldErrors.last_name = response.last_name[0];
+      if (response?.confirm_password?.[0])
+        fieldErrors.confirm_password = response.confirm_password[0];
+      if (response?.non_field_errors?.[0])
+        fieldErrors.username = response.non_field_errors[0];
       if (Object.keys(fieldErrors).length > 0) {
         setErrors(fieldErrors);
       } else {
@@ -88,7 +99,7 @@ const SignUp = () => {
           <h2 className="text font-semibold text-2xl mb-3">Sign Up</h2>
           <p>Enter your details to create an account.</p>
         </div>
-        <Formik
+        <Formik<Values>
           initialValues={initialValues}
           validationSchema={validationSchema}
           onSubmit={handleSubmit}
@@ -132,7 +143,7 @@ const SignUp = () => {
                         };
                         reader.readAsDataURL(file);
                       } else {
-                        setFieldValue("avatar", "");
+                        setFieldValue("avatar", null);
                         setAvatarPreview(null);
                       }
                     }}
