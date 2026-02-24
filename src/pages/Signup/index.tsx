@@ -1,3 +1,4 @@
+import { useState } from "react"; // برای استفاده از useState
 import { Form, Formik } from "formik";
 import arianaLogo from "/arianalabs.png";
 import userIcon from "/user.png";
@@ -9,6 +10,7 @@ import { registerRequest } from "../../services/authService";
 import { useAuth } from "../../features/auth/useAuth";
 
 const SignUp = () => {
+  const [avatarPreview, setAvatarPreview] = useState(null);
   const initialValues = {
     username: "",
     password: "",
@@ -17,6 +19,7 @@ const SignUp = () => {
     first_name: "",
     avatar: "",
   };
+
   const validationSchema = Yup.object({
     first_name: Yup.string().required("First name is required"),
     last_name: Yup.string().required("Last name is required"),
@@ -53,13 +56,13 @@ const SignUp = () => {
       if (data.token) {
         login(data);
 
-        setErrors({});
+        console.log("Register success:", data);
         resetForm();
 
         navigate("/");
       }
     } catch (error) {
-      console.log("register error:", error);
+      console.log("Register error:", error);
 
       const response = error?.response?.data;
 
@@ -68,8 +71,6 @@ const SignUp = () => {
           setErrors({ username: response.username[0] });
         } else if (response.password) {
           setErrors({ password: response.password[0] });
-        } else if (response.non_field_errors) {
-          setErrors({ username: response.non_field_errors[0] });
         } else {
           setErrors({ username: "Registration failed" });
         }
@@ -80,13 +81,23 @@ const SignUp = () => {
       setSubmitting(false);
     }
   };
+  const handleImageUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setAvatarPreview(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
   return (
     <div>
       <div className="w-96 border-solid border-gray-200 border-2 rounded-lg p-6 flex flex-col gap-6">
-        <img src={arianaLogo} />
+        <img src={arianaLogo} alt="Ariana Labs Logo" />
         <div className="text-left">
-          <h2 className="text font-semibold text-2xl mb-3">Login</h2>
-          <p>Enter your username and password to login to your account.</p>
+          <h2 className="text font-semibold text-2xl mb-3">Sign Up</h2>
+          <p>Enter your details to create an account.</p>
         </div>
         <Formik
           initialValues={initialValues}
@@ -95,17 +106,26 @@ const SignUp = () => {
         >
           {({ isSubmitting }) => (
             <Form>
-              <div className="text-left  flex flex-col gap-4">
-                <div className="flex items-center  border-solid border-gray-200 p-3 border-2 rounded-lg justify-between">
+              <div className="text-left flex flex-col gap-4">
+                <div className="flex items-center border-solid border-gray-200 p-3 border-2 rounded-lg justify-between">
                   <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center">
-                    <img src={userIcon} />
+                    {avatarPreview ? (
+                      <img
+                        src={avatarPreview}
+                        alt="Avatar Preview"
+                        className="w-full h-full object-cover rounded-full"
+                      />
+                    ) : (
+                      <img src={userIcon} alt="User Icon" />
+                    )}
                   </div>
+
                   <label
                     htmlFor="upload"
-                    className="cursor-pointer text-black  hover:bg-gray-200 rounded-lg w-[87px] h-[36px] flex items-center justify-center text-sm  border-solid border-gray-200 border-2"
+                    className="cursor-pointer text-black hover:bg-gray-200 rounded-lg w-[87px] h-[36px] flex items-center justify-center text-sm border-solid border-gray-200 border-2"
                   >
                     Upload
-                    <img src={plusIcon} />
+                    <img src={plusIcon} alt="Plus Icon" />
                   </label>
                   <input
                     type="file"
@@ -113,28 +133,29 @@ const SignUp = () => {
                     name="avatar"
                     className="hidden"
                     accept="image/*"
+                    onChange={handleImageUpload}
                   />
                 </div>
                 <InputForm name="first_name" label="First Name" />
                 <InputForm name="last_name" label="Last Name" />
                 <InputForm name="username" label="Username" />
-                <InputForm name="password" label="Password" type={"password"} />
+                <InputForm name="password" label="Password" type="password" />
                 <InputForm
                   name="confirm_password"
                   label="Confirm Password"
-                  type={"password"}
+                  type="password"
                 />
               </div>
               <button
                 disabled={isSubmitting}
-                className="bg-amber-950 w-full mt-6  text-amber-50"
+                className="bg-amber-950 w-full mt-6 text-amber-50"
               >
                 Register
               </button>
             </Form>
           )}
         </Formik>
-        <p className="">
+        <p>
           Already have an account? <Link to={"/login"}> Sign in</Link>
         </p>
       </div>
