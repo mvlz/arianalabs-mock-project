@@ -1,17 +1,17 @@
 import type { Tweet } from "../../services/tweetService";
+import formatRelativeTime from "../../utils/formatRelativeTime";
 
 const TweetItem = ({ tweet }: { tweet: Tweet }) => {
   const text = tweet.text ?? tweet.content ?? "";
+  const u = tweet.author ?? tweet.user;
   const author =
-    tweet.user?.first_name || tweet.user?.last_name
-      ? [tweet.user?.first_name, tweet.user?.last_name].filter(Boolean).join(" ")
-      : tweet.user?.username || "Unknown";
-  const avatar = tweet.user?.avatar;
-  const date = tweet.created_at
-    ? new Date(tweet.created_at).toLocaleString()
-    : "";
+    u?.first_name || u?.last_name
+      ? [u?.first_name, u?.last_name].filter(Boolean).join(" ")
+      : u?.username || "Unknown";
+  const avatar = u?.avatar;
+  const date = formatRelativeTime(tweet.created_at);
   return (
-    <div className="flex gap-3 border-b border-gray-100 py-4 w-[667px]">
+    <div className="flex gap-3  bg-gray-100 p-4 rounded-lg py-4 w-[667px] ">
       <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-200 flex-shrink-0">
         {avatar ? (
           <img src={avatar} alt={author} className="w-full h-full object-cover" />
@@ -20,18 +20,15 @@ const TweetItem = ({ tweet }: { tweet: Tweet }) => {
         )}
       </div>
       <div className="flex-1">
-        <div className="flex items-center gap-2">
-          <span className="font-semibold text-gray-900">{author}</span>
-          {tweet.user?.username && (
-            <span className="text-gray-500 text-sm">@{tweet.user.username}</span>
-          )}
-          {date && <span className="text-gray-400 text-xs">• {date}</span>}
+        <div className="flex flex-col justify-center gap-2">
+          <p className="font-semibold text-gray-900">{author}</p>
+          
+          <p>{date && <span className="text-gray-400 text-xs"> {date}</span>}</p>
         </div>
-        <div className="text-gray-800 mt-1">{text}</div>
+        <div className="text-gray-800 mt-1 whitespace-pre-wrap">{text}</div>
       </div>
     </div>
   );
 };
 
 export default TweetItem;
-

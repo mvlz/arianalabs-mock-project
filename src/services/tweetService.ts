@@ -5,6 +5,12 @@ export type Tweet = {
   text?: string;
   content?: string;
   created_at?: string;
+  author?: {
+    username?: string;
+    first_name?: string;
+    last_name?: string;
+    avatar?: string;
+  };
   user?: {
     username?: string;
     first_name?: string;

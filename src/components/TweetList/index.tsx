@@ -59,7 +59,7 @@ const TweetList = ({ search }: { search: string }) => {
   }
 
   return (
-    <div>
+    <div className="flex flex-col gap-3">
       {items.map((t) => (
         <TweetItem key={t.id} tweet={t} />
       ))}

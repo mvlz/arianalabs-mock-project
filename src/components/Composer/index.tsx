@@ -10,7 +10,7 @@ const Composer = () => {
   const canPost = text.trim().length > 0 && !isPending;
   const submit = async () => {
     if (!canPost) return;
-    await mutateAsync({ text: text.trim() });
+    await mutateAsync({ text });
     setText("");
   };
   return (
@@ -20,7 +20,7 @@ const Composer = () => {
           <img src={avatar} alt="avatar" className="w-full h-full object-cover" />
         </div>
         <textarea
-          className="flex-1 min-h-20 resize-y rounded-md p-3 focus:outline-none "
+          className="flex-1 min-h-20 resize-y rounded-md p-3 focus:outline-none whitespace-pre-wrap"
           placeholder="What’s Happening ?"
           value={text}
           onChange={(e) => setText(e.target.value)}
