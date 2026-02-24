@@ -3,7 +3,7 @@ import arianaLogo from "/arianalabs.png";
 import * as Yup from "yup";
 import InputForm from "../../components/FormInput";
 import { Link, useNavigate } from "react-router-dom";
-import { loginRequest } from "../../features/auth/authService";
+import { loginRequest } from "../../services/authService";
 import { useAuth } from "../../features/auth/useAuth";
 
 const LoginPage = () => {
