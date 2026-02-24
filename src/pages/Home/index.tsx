@@ -13,14 +13,16 @@ const HomePage = () => {
         <Sidebar />
         <div className="flex-1 flex flex-col min-w-0">
           <Header />
-          <main className="p-4 flex-1 flex flex-col items-center">
+          <main className="p-4 flex-1 flex flex-col items-center overflow-x-hidden">
             <div className="max-w-2xl">
               <SearchBar value={search} onChange={setSearch} placeholder="Search tweets" />
             </div>
-            <div className="max-w-2xl mt-3">
-              <Composer />
-            </div>
-            <section className="mt-4 overflow-auto pr-1 flex-1">
+            {!search.trim() && (
+              <div className="max-w-2xl mt-3">
+                <Composer />
+              </div>
+            )}
+            <section className="mt-4 overflow-y-auto overflow-x-hidden pr-1 flex-1 w-[667px] hide-scrollbar">
               <TweetList search={search} />
             </section>
           </main>

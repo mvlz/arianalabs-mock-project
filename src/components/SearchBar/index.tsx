@@ -18,7 +18,7 @@ const SearchBar = ({ value, onChange, placeholder = "Search" }: Props) => {
   return (
     <div className="flex items-center gap-2 w-full">
       <div className="relative flex-1 w-[667px]">
-        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400  w-full">
+        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 ">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 24 24"

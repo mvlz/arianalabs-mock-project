@@ -27,7 +27,7 @@ const TweetItem = ({ tweet }: { tweet: Tweet }) => {
     return () => document.removeEventListener("mousedown", onDocClick);
   }, [open]);
   return (
-    <div className="flex gap-3 bg-gray-100 p-4 rounded-lg w-[667px]">
+    <div className="flex gap-3 bg-gray-100 p-4 rounded-lg w-full max-w-[667px]">
       <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-200 flex-shrink-0">
         {avatar ? (
           <img src={avatar} alt={author} className="w-full h-full object-cover" />
