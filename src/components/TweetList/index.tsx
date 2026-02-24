@@ -4,6 +4,7 @@ import { fetchTweets } from "../../services/tweetService";
 import type { Tweet } from "../../services/tweetService";
 import TweetItem from "../TweetItem";
 import EmptyState from "../EmptyState";
+import { useTweetFeed } from "../../hooks/useTweetFeed";
 
 const TweetList = ({ search }: { search: string }) => {
   const { data, isLoading, isError, hasNextPage, fetchNextPage, isFetchingNextPage, refetch } =
@@ -13,6 +14,8 @@ const TweetList = ({ search }: { search: string }) => {
       initialPageParam: 1,
       getNextPageParam: (lastPage) => lastPage.nextPage,
     });
+
+  useTweetFeed(search);
 
   const items: Tweet[] = useMemo(
     () => data?.pages.flatMap((p) => p.items) ?? [],
